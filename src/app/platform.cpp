@@ -43,6 +43,18 @@ void initNotifications()
         "(Landroid/content/Context;)V", ctx.object());
 }
 
+void platformSetAppAlive(bool alive)
+{
+    const QJniObject ctx = androidContext();
+    if (!ctx.isValid())
+        return;
+
+    QJniObject::callStaticMethod<void>(
+        kPlatformClass, "setAppAlive",
+        "(Landroid/content/Context;Z)V", ctx.object(),
+        static_cast<jboolean>(alive));
+}
+
 void platformRequestCameraPermission()
 {
     const QJniObject ctx = androidContext();
@@ -224,6 +236,7 @@ void platformConfigureNotifications(const QString &mode, const QString &provider
 
 void initNotifications() {}
 
+void platformSetAppAlive(bool) {}
 void platformRequestCameraPermission() {}
 void platformOpenAppSettings() {}
 

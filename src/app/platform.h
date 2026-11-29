@@ -12,6 +12,11 @@ namespace app {
 // À appeler une fois au démarrage.
 void initNotifications();
 
+// Publie le battement de cœur de l'app Qt (vivante + horodatage). Le job de synchro
+// différée s'en sert pour savoir s'il peut simplement diffuser un broadcast ou s'il
+// doit démarrer le service Qt court. No-op hors Android.
+void platformSetAppAlive(bool alive);
+
 // Demande la permission CAMERA à l'activité Android. Le chemin QPermission de Qt
 // 6.8 ne déclenche pas le dialogue système : on passe par l'API Java de l'activité,
 // comme POST_NOTIFICATIONS. Le résultat n'est pas remonté — l'appelant relit l'état
