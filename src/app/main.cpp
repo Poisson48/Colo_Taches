@@ -58,21 +58,26 @@ int main(int argc, char *argv[])
     QDesktopServices::setUrlHandler(QStringLiteral("colotaches"),
                                     &controller, "handleJoinUrl");
 
-    // SPEC §8 : au retour au premier plan, rattrapage immédiat — Android a pu tuer
-    // la socket pendant la mise en veille, et la souscription doit être rejouée.
-    QObject::connect(&app, &QGuiApplication::applicationStateChanged,
-                     &controller, [&controller](Qt::ApplicationState state) {
-        const bool active = (state == Qt::ApplicationActive);
-        controller.onApplicationStateChanged(active);
-        if (active)
-            controller.syncEngine()->subscribeAllLists();
-    });
-
     // Types du scanner, dans le même module QML que les écrans (URI ColoTaches).
     // Sans Qt Multimedia, ScanPage.qml n'est pas embarquée : son Loader échoue
     // proprement et l'appairage se fait par lien.
     app::Permissions permissions;
     qmlRegisterSingletonInstance("ColoTaches", 1, 0, "Permissions", &permissions);
+
+    // SPEC §8 : au retour au premier plan, rattrapage immédiat — Android a pu tuer
+    // la socket pendant la mise en veille, et la souscription doit être rejouée.
+    // Même retour pour la caméra : l'utilisateur revient peut-être des réglages
+    // système où il vient de l'accorder.
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged,
+                     &controller, [&controller, &permissions](Qt::ApplicationState state) {
+        const bool active = (state == Qt::ApplicationActive);
+        controller.onApplicationStateChanged(active);
+        if (active) {
+            permissions.refreshCamera();
+            controller.syncEngine()->subscribeAllLists();
+        }
+    });
+
 #ifdef COLO_HAS_CAMERA
     qmlRegisterType<app::QrScanner>("ColoTaches", 1, 0, "QrScanner");
 #endif

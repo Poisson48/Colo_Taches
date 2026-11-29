@@ -41,6 +41,7 @@ public class Platform {
     private static final String PREFS = "colotaches_notif";
     private static final int    NOTIFICATION_ID = 4545;
     private static final int    PERMISSION_REQUEST = 4545;
+    private static final int    CAMERA_REQUEST = 4546;
 
     public static void createChannel(Context ctx) {
         if (ctx == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
@@ -108,6 +109,37 @@ public class Platform {
 
     public static void showNotification(Context ctx, String title, String body) {
         showNotification(ctx, title, body, 0L);
+    }
+
+    // Caméra (scan du QR d'appairage, photo de tâche). La demande passerait par
+    // QCameraPermission, mais Qt 6.8 la résout en Denied sans ouvrir le dialogue
+    // système : on demande donc directement à l'activité, comme pour les
+    // notifications. Le résultat n'est pas lu ici — l'app relit l'état de la
+    // permission après la demande (Permissions::pollCamera).
+    public static void requestCameraPermission(Context ctx) {
+        if (!(ctx instanceof Activity))
+            return;
+        Activity activity = (Activity) ctx;
+        if (activity.checkSelfPermission(android.Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            activity.requestPermissions(
+                    new String[]{ android.Manifest.permission.CAMERA },
+                    CAMERA_REQUEST);
+        }
+    }
+
+    // Refus définitif (« ne plus demander ») : Android ne réaffiche plus le
+    // dialogue, seul l'écran des réglages de l'app peut réaccorder la permission.
+    public static void openAppSettings(Context ctx) {
+        if (ctx == null) return;
+        try {
+            Intent intent = new Intent(
+                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + ctx.getPackageName()));
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
+        } catch (Exception ignored) {
+        }
     }
 
     // whenMs > 0 : horodatage de la notification = heure de la modification
