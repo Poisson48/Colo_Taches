@@ -123,7 +123,7 @@ Item {
             }
         }
         MenuItem {
-            text: "Synchronisation…"
+            text: "Réglages"
             onTriggered: syncDialog.open()
         }
         MenuSeparator {}
@@ -1100,12 +1100,24 @@ Item {
                 anchors.margins: 8
                 wrapMode: TextArea.Wrap
                 color: Theme.text
-                font.pixelSize: 13
+                font.pixelSize: 14
                 font.family: "monospace"
                 selectByMouse: true
                 background: null
                 placeholderText: AppController.defaultRelayUrls()
             }
+        }
+
+        Button {
+            Layout.fillWidth: true
+            flat: true
+            implicitHeight: 40
+            contentItem: Label {
+                text: "Rétablir par défaut"
+                color: Theme.accent
+                horizontalAlignment: Text.AlignHCenter
+            }
+            onClicked: relayField.text = AppController.defaultRelayUrls()
         }
 
         Label { Layout.fillWidth: true; Layout.topMargin: 8; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 13; text: "Notifications" }
