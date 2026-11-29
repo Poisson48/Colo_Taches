@@ -95,9 +95,20 @@ public class DeferredPushJob extends JobService {
     }
 
     private void pollOnce() {
-        // Réveil best-effort du process Qt pour merger, avant/après la notification.
-        sendBroadcast(new Intent(this, BackgroundSyncReceiver.class)
-                .setAction("org.colocourse.app.BACKGROUND_SYNC"));
+        // Réveil : si le process Qt est vivant, un broadcast suffit ; s'il est mort,
+        // le receiver ne peut pas charger la lib (UnsatisfiedLinkError) et la synchro
+        // n'aurait pas lieu — on démarre alors le service Qt court, comme Colo_Course.
+        if (isAppProcessAlive()) {
+            sendBroadcast(new Intent(this, BackgroundSyncReceiver.class)
+                    .setAction("org.colotaches.app.BACKGROUND_SYNC"));
+        } else {
+            try {
+                startForegroundService(new Intent(this, BackgroundSyncService.class));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "background sync service refusé", e);
+            }
+        }
+
         SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         final String baseUrl = prefs.getString("baseUrl", "");
         final Set<String> topics = prefs.getStringSet("topics", null);
