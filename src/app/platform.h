@@ -12,6 +12,16 @@ namespace app {
 // À appeler une fois au démarrage.
 void initNotifications();
 
+// Demande la permission CAMERA à l'activité Android. Le chemin QPermission de Qt
+// 6.8 ne déclenche pas le dialogue système : on passe par l'API Java de l'activité,
+// comme POST_NOTIFICATIONS. Le résultat n'est pas remonté — l'appelant relit l'état
+// (Permissions::refreshCamera). No-op hors Android.
+void platformRequestCameraPermission();
+
+// Ouvre l'écran Android des réglages de l'app : seul recours après un refus
+// définitif (« ne plus demander »). No-op hors Android.
+void platformOpenAppSettings();
+
 // Notification système native. whenMs > 0 → horodatage affiché (heure de modif).
 // false → l'appelant retombe sur QSystemTrayIcon.
 bool platformNotify(const QString& title, const QString& body, qint64 whenMs = 0);

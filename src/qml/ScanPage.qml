@@ -115,11 +115,33 @@ Item {
             font.pixelSize: 14
         }
 
+        // Demander ne suffit pas après un refus définitif (« ne plus demander ») :
+        // Android ne réaffiche plus le dialogue, seul l'écran des réglages de l'app
+        // permet de réaccorder la caméra.
         Button {
             Layout.alignment: Qt.AlignHCenter
             implicitHeight: Theme.touchTarget
-            implicitWidth: 200
-            text: "Réessayer"
+            implicitWidth: 240
+            text: "Autoriser la caméra"
+            background: Rectangle {
+                radius: 12
+                color: parent.pressed ? Theme.accentDim : Theme.accent
+            }
+            contentItem: Label {
+                text: parent.text
+                color: Theme.onAccent
+                font.pixelSize: 15
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            onClicked: Permissions.requestCamera()
+        }
+
+        Button {
+            Layout.alignment: Qt.AlignHCenter
+            implicitHeight: Theme.touchTarget
+            implicitWidth: 240
+            text: "Ouvrir les réglages"
             background: Rectangle {
                 radius: 12
                 color: parent.pressed ? Theme.accentDim : Theme.surfaceHigh
@@ -131,7 +153,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
-            onClicked: Permissions.requestCamera()
+            onClicked: Permissions.openSettings()
         }
     }
 

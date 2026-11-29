@@ -58,13 +58,26 @@ Item {
         text: "Autorisez l'accès à la caméra pour photographier la tâche."
     }
 
-    Button {
+    // Refus définitif : Android ne réaffiche plus le dialogue, il faut passer par
+    // l'écran des réglages de l'app.
+    Column {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 28
+        spacing: Theme.gap
         visible: !Permissions.cameraGranted
-        text: "Autoriser la caméra"
-        onClicked: Permissions.requestCamera()
+
+        Button {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "Autoriser la caméra"
+            onClicked: Permissions.requestCamera()
+        }
+
+        Button {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "Ouvrir les réglages"
+            onClicked: Permissions.openSettings()
+        }
     }
 
     // Déclencheur de capture.

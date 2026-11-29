@@ -20,6 +20,13 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <!-- Retour haptique au cochage en mode Courses. Pas de permission runtime. -->
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Synchro d'arrière-plan : BackgroundSyncService est déclaré
+         foregroundServiceType="dataSync" et appelle startForeground(). Depuis
+         Android 14 (targetSdk 34), le type exige sa permission dédiée, sinon
+         startForeground() lève une SecurityException — avalée par le catch du
+         service, donc la synchro ne tournait pas du tout. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
     <supports-screens
