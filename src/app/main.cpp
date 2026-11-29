@@ -4,6 +4,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QTimer>
 
 #include <QQmlEngine>
 
@@ -47,6 +48,18 @@ int main(int argc, char *argv[])
     // Canal de notification + permission POST_NOTIFICATIONS (Android 13+).
     app::initNotifications();
 
+    // Battement de cœur : le job de synchro différée tourne dans le process de l'app
+    // et ne peut donc pas savoir si Qt est chargé (il l'a lui-même démarré). On
+    // publie une vivacité rafraîchie toutes les 5 min, qu'il consulte avant de
+    // décider entre un simple broadcast et le démarrage du service Qt court.
+    app::platformSetAppAlive(true);
+    QTimer heartbeat;
+    heartbeat.setInterval(5 * 60 * 1000);
+    QObject::connect(&heartbeat, &QTimer::timeout, [] { app::platformSetAppAlive(true); });
+    heartbeat.start();
+    QObject::connect(&app, &QCoreApplication::aboutToQuit,
+                     [] { app::platformSetAppAlive(false); });
+
     app::AppController controller;
     if (!controller.init()) {
         qCritical("AppController::init() failed");
@@ -71,6 +84,7 @@ int main(int argc, char *argv[])
     QObject::connect(&app, &QGuiApplication::applicationStateChanged,
                      &controller, [&controller, &permissions](Qt::ApplicationState state) {
         const bool active = (state == Qt::ApplicationActive);
+        app::platformSetAppAlive(true);   // reprise en main : Qt est bien chargé
         controller.onApplicationStateChanged(active);
         if (active) {
             permissions.refreshCamera();
